@@ -1,0 +1,107 @@
+<view class="page">
+  <view class="section tasks-hero">
+    <view class="title">我的 DDL</view>
+    <view class="subtitle">保存后的群通知任务会在这里集中管理。</view>
+  </view>
+
+  <view class="section controls-card">
+    <picker mode="selector" range="{{statusOptions}}" range-key="label" value="{{statusIndex}}" bindchange="onStatusChange">
+      <view class="filter-box">筛选：{{statusOptions[statusIndex].label}}</view>
+    </picker>
+    <view class="view-switch">
+      <view class="switch-item {{viewMode === 'list' ? 'active' : ''}}" data-view="list" bindtap="switchView">列表视图</view>
+      <view class="switch-item {{viewMode === 'table' ? 'active' : ''}}" data-view="table" bindtap="switchView">表格视图</view>
+    </view>
+  </view>
+
+  <view wx:if="{{loading}}" class="empty">正在加载...</view>
+  <view wx:elif="{{tasks.length === 0}}" class="empty empty-card">
+    <view class="empty-title">还没有待办</view>
+    <view class="empty-copy">去首页粘贴群通知生成 DDL 清单</view>
+    <button class="secondary-btn empty-action" bindtap="goHome">去首页</button>
+  </view>
+
+  <block wx:elif="{{viewMode === 'list'}}">
+    <view wx:for="{{tasks}}" wx:key="_id" class="section card task-card enter-card" style="animation-delay: {{item.enterDelay}}ms;">
+      <view class="task-head" data-index="{{index}}" bindtap="toggleExpand">
+        <view>
+          <view class="task-title">{{item.title}}</view>
+          <view class="task-meta">
+            {{item.deadline || '无明确截止时间'}}
+            <text wx:if="{{item.submitMethod}}"> · {{item.submitMethod}}</text>
+            <text wx:if="{{item.showMediumConfidence}}"> · 时间需复核</text>
+            <text wx:if="{{item.showLowConfidence}}"> · 有信息需要人工确认。</text>
+            <text wx:if="{{item.priority !== 'medium'}}"> · {{item.priorityLabel}}</text>
+          </view>
+        </view>
+        <view class="status-pill {{item.status === 'done' ? 'done' : ''}}">{{item.status === 'done' ? '已完成' : '待完成'}}</view>
+      </view>
+
+      <view wx:if="{{item.materialsList.length}}" class="chip-row">
+        <text wx:for="{{item.materialsList}}" wx:key="*this" class="material-chip">{{item}}</text>
+      </view>
+
+      <view wx:if="{{item.expanded}}" class="task-detail">
+        <view wx:if="{{item.showMediumConfidence}}" class="detail-row confidence-row">时间需复核</view>
+        <view wx:if="{{item.showLowConfidence}}" class="detail-row confidence-row low">有信息需要人工确认。</view>
+        <view wx:if="{{item.missingFieldsList.length}}" class="detail-row danger">待确认：{{item.missingFieldsText}}</view>
+        <view wx:if="{{item.warnings.length}}" class="detail-row danger">提示：{{item.warningsText}}</view>
+        <view class="evidence-trigger" data-index="{{index}}" bindtap="openEvidenceSheet">
+          <view class="evidence-trigger-title">AI 判断依据</view>
+          <view class="evidence-trigger-action">查看依据 ></view>
+        </view>
+      </view>
+
+      <button class="task-action" data-id="{{item._id}}" data-status="{{item.status}}" bindtap="toggleStatus">
+        {{item.status === 'done' ? '标记为未完成' : '标记完成'}}
+      </button>
+    </view>
+  </block>
+
+  <view wx:else class="section card table-card">
+    <view class="table-note">当前筛选结果的表格预览，可横向滑动。点击表格行可切换完成状态。</view>
+    <scroll-view class="table-scroll" scroll-x="true">
+      <view class="task-table">
+        <view class="table-row table-header">
+          <view class="table-cell col-title">任务</view>
+          <view class="table-cell col-deadline">截止日期</view>
+          <view class="table-cell col-confidence">时间可信度</view>
+          <view class="table-cell col-submit">提交方式</view>
+          <view class="table-cell col-missing">待确认信息</view>
+          <view class="table-cell col-materials">材料</view>
+          <view class="table-cell col-small">优先级</view>
+          <view class="table-cell col-small">状态</view>
+          <view class="table-cell col-evidence">AI 判断依据</view>
+        </view>
+        <view wx:for="{{tableRows}}" wx:key="_id" class="table-row table-row-clickable" data-id="{{item._id}}" data-status="{{item.rawStatus}}" bindtap="toggleTableRowStatus">
+          <view class="table-cell col-title">{{item.title}}</view>
+          <view class="table-cell col-deadline">{{item.deadline}}</view>
+          <view class="table-cell col-confidence">{{item.dateConfidence}}</view>
+          <view class="table-cell col-submit">{{item.submitMethod}}</view>
+          <view class="table-cell col-missing">{{item.missingFields}}</view>
+          <view class="table-cell col-materials">{{item.materials}}</view>
+          <view class="table-cell col-small">{{item.priority}}</view>
+          <view class="table-cell col-small">{{item.status}}</view>
+          <view class="table-cell col-evidence">{{item.evidenceText}}</view>
+        </view>
+      </view>
+    </scroll-view>
+    <button class="secondary-btn top-gap" bindtap="copyTable">复制表格</button>
+  </view>
+
+  <view wx:if="{{evidenceSheetVisible}}" class="sheet-backdrop" bindtap="closeEvidenceSheet">
+    <view class="evidence-sheet" catchtap="noop">
+      <view class="sheet-handle"></view>
+      <view class="sheet-head">
+        <view>
+          <view class="sheet-kicker">原文依据</view>
+          <view class="sheet-title">AI 判断依据</view>
+        </view>
+        <button class="sheet-close" bindtap="closeEvidenceSheet">关闭</button>
+      </view>
+      <scroll-view scroll-y="true" class="sheet-scroll">
+        <view class="sheet-body">{{evidenceSheetText}}</view>
+      </scroll-view>
+    </view>
+  </view>
+</view>

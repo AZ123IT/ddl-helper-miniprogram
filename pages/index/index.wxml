@@ -1,0 +1,43 @@
+<view class="page {{loading ? 'page-parsing' : ''}}">
+  <view class="section hero page-reveal">
+    <view class="eyebrow">群通知 DDL 整理</view>
+    <view class="title">DDL 小助手</view>
+    <view class="subtitle">复制群通知，一键生成全班可保存的 DDL 清单。</view>
+    <view class="trust-line">仅手动粘贴，不读取微信群聊天记录。</view>
+  </view>
+
+  <view class="section card composer-card page-reveal delay-one">
+    <view class="input-head">
+      <label class="composer-label">群通知原文</label>
+      <view class="input-meta">{{rawText.length}} / 5000</view>
+    </view>
+    <textarea class="notice-input" maxlength="5000" value="{{rawText}}" placeholder="粘贴辅导员通知、课程作业、班级公告、竞赛报名或社团活动通知。仅手动粘贴，不读取微信群聊天记录。" bindinput="onTextInput" />
+    <view class="hero-hint">自动识别课程作业、班级公告、竞赛报名、社团通知等场景</view>
+  </view>
+
+  <button class="primary-btn generate-btn {{loading ? 'is-loading' : ''}}" disabled="{{loading}}" bindtap="handleParse">
+    <view class="btn-content">
+      <view wx:if="{{loading}}" class="btn-pulse"></view>
+      <text>{{loading ? '正在整理群通知...' : '生成待办'}}</text>
+    </view>
+  </button>
+  <view wx:if="{{loading}}" class="parse-progress">
+    <view class="pipeline-card">
+      <view class="pipeline-head">
+        <view class="stage-kicker">整理中</view>
+        <view class="stage-text">{{parseStageText}}</view>
+      </view>
+      <view class="pipeline-dots">
+        <view wx:for="{{parseStages}}" wx:key="label" class="pipeline-dot {{index === parseStageIndex ? 'active' : ''}} {{index < parseStageIndex ? 'done' : ''}}"></view>
+      </view>
+      <view class="progress-track">
+        <view class="progress-bar"></view>
+      </view>
+    </view>
+  </view>
+
+  <view class="button-row page-reveal delay-two">
+    <button class="ghost-btn" bindtap="useSample">填入示例</button>
+    <button class="ghost-btn" bindtap="clearText">清空</button>
+  </view>
+</view>

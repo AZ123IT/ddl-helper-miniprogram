@@ -1,0 +1,18 @@
+.DS_Store
+node_modules/
+miniprogram_npm/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Local WeChat DevTools settings.
+project.private.config.json
+
+# Local/generated workspace files.
+/.superpowers/
+/outputs/
+/work/
+
+# Keep only the portfolio README screenshot.
+/运行截图/*.png
+!/运行截图/运行.png

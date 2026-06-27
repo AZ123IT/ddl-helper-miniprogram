@@ -1,0 +1,92 @@
+<view class="page">
+  <view wx:if="{{loading}}" class="section card loading-card">
+    <view class="loading-kicker">DDL 小助手</view>
+    <view class="loading-title">正在打开分享卡...</view>
+    <view class="loading-bar">
+      <view class="loading-bar-fill"></view>
+    </view>
+  </view>
+
+  <view wx:elif="{{errorTitle}}" class="section card empty-card">
+    <view class="empty-kicker">分享卡</view>
+    <view class="empty-title">{{errorTitle}}</view>
+    <view class="empty-copy">{{errorMessage}}</view>
+    <button class="secondary-btn empty-action" bindtap="goHome">回到首页</button>
+  </view>
+
+  <block wx:else>
+    <view class="section card plan-hero enter-card">
+      <view class="brand-line">由 DDL 小助手整理</view>
+      <view class="plan-title">{{plan.title}}</view>
+      <view class="plan-meta">
+        <text>{{plan.taskCountLabel}}</text>
+        <text> · 最近截止 {{plan.nearestDeadlineLabel}}</text>
+      </view>
+      <view class="plan-pills">
+        <text class="scenario-pill">{{plan.scenarioLabel}}</text>
+        <text wx:if="{{plan.warningCount}}" class="warning-chip">{{plan.warningCountLabel}}</text>
+      </view>
+      <view wx:if="{{plan.requiredMaterials.length}}" class="materials-summary">
+        <view class="section-label">材料</view>
+        <view class="chip-row">
+          <text wx:for="{{plan.requiredMaterials}}" wx:key="*this" class="material-chip">{{item}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view wx:for="{{tasks}}" wx:key="index" class="section card shared-task-card enter-card" style="animation-delay: {{item.enterDelay}}ms;">
+      <view class="task-title">{{item.taskName}}</view>
+      <view class="task-deadline">截止：{{item.deadlineLabel}}</view>
+      <view wx:if="{{item.submissionMethodLabel}}" class="submit-method">提交方式：{{item.submissionMethodLabel}}</view>
+
+      <view wx:if="{{item.showMediumConfidence}}" class="confidence-note">时间需复核</view>
+      <view wx:if="{{item.showLowConfidence}}" class="warning-chip confidence-warning">有信息需要人工确认。</view>
+
+      <view class="materials-row">
+        <view class="section-label">材料</view>
+        <view wx:if="{{item.materialsList.length}}" class="chip-row">
+          <text wx:for="{{item.materialsList}}" wx:key="*this" class="material-chip">{{item}}</text>
+        </view>
+        <view wx:else class="subtle-text">未识别到明确材料</view>
+      </view>
+
+      <view wx:if="{{item.warnings.length}}" class="warning-list">
+        <view wx:for="{{item.warnings}}" wx:key="*this" class="warning-chip">{{item}}</view>
+      </view>
+
+      <view class="evidence-trigger" data-index="{{index}}" bindtap="openEvidenceSheet">
+        <view class="evidence-trigger-title">AI 判断依据</view>
+        <view class="evidence-trigger-action">查看依据 ></view>
+      </view>
+    </view>
+
+    <view class="action-dock">
+      <button
+        class="primary-btn import-btn {{imported ? 'is-imported' : ''}}"
+        loading="{{importing}}"
+        disabled="{{importing || imported}}"
+        bindtap="importSharedPlan"
+      >
+        {{plan.importButtonText}}
+      </button>
+      <button wx:if="{{imported}}" class="secondary-btn view-tasks-btn" bindtap="goTasks">查看我的待办</button>
+      <button class="ghost-btn home-btn" bindtap="goHome">回到首页</button>
+    </view>
+
+    <view wx:if="{{evidenceSheetVisible}}" class="sheet-backdrop" bindtap="closeEvidenceSheet">
+      <view class="evidence-sheet" catchtap="noop">
+        <view class="sheet-handle"></view>
+        <view class="sheet-head">
+          <view>
+            <view class="sheet-kicker">原文依据</view>
+            <view class="sheet-title">AI 判断依据</view>
+          </view>
+          <button class="sheet-close" bindtap="closeEvidenceSheet">关闭</button>
+        </view>
+        <scroll-view scroll-y="true" class="sheet-scroll">
+          <view class="sheet-body">{{evidenceSheetText}}</view>
+        </scroll-view>
+      </view>
+    </view>
+  </block>
+</view>

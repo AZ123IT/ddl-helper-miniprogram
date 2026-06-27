@@ -1,0 +1,8 @@
+{
+  "name": "ddl-helper-miniprogram",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "test": "node --test cloudfunctions/parseTextToTasks/parser.test.js cloudfunctions/saveTasks/taskNormalizer.test.js cloudfunctions/createSharedPlan/planNormalizer.test.js cloudfunctions/importSharedPlan/importNormalizer.test.js pages/plan/planHelpers.test.js utils/table.test.js utils/share.test.js tests/pageCompatibility.test.js"
+  }
+}

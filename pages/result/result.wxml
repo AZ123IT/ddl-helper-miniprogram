@@ -1,0 +1,224 @@
+<view class="page">
+  <view wx:if="{{!parsed}}" class="empty">暂无整理结果，请从首页重新整理。</view>
+
+  <block wx:else>
+    <view class="section card summary-card enter-card enter-one">
+      <view class="result-kicker">整理完成</view>
+      <view class="summary-main">已整理出 {{taskCount}} 个 DDL</view>
+      <view wx:if="{{nearestDeadline}}" class="summary-deadline">最近截止 {{nearestDeadline}}</view>
+      <view wx:else class="summary-deadline muted">暂无明确截止时间</view>
+      <view class="scenario-pill">{{scenarioLabel}}</view>
+      <view wx:if="{{parsed.warnings.length}}" class="warning-list">
+        <view wx:for="{{parsed.warnings}}" wx:key="*this" class="warning-chip">需人工确认：{{item}}</view>
+      </view>
+    </view>
+
+    <view class="section card view-switch-card enter-card enter-two">
+      <view class="view-switch">
+        <view class="switch-item {{viewMode === 'card' ? 'active' : ''}}" data-view="card" bindtap="switchView">卡片视图</view>
+        <view class="switch-item {{viewMode === 'table' ? 'active' : ''}}" data-view="table" bindtap="switchView">表格视图</view>
+      </view>
+    </view>
+
+    <block wx:if="{{viewMode === 'card'}}">
+      <view wx:for="{{tasks}}" wx:key="index" class="section card task-card enter-card task-enter" style="animation-delay: {{item.enterDelay}}ms;">
+        <block wx:if="{{!item.editing}}">
+          <view class="task-card-head">
+            <view>
+              <view class="task-title">{{item.taskName}}</view>
+              <view class="task-deadline">截止：{{item.deadline || '无明确截止时间'}}</view>
+              <view class="submit-method">提交方式：{{item.submitMethod || '待确认'}}</view>
+            </view>
+            <view wx:if="{{item.showPriority}}" class="priority-chip">{{item.priorityLabel}}</view>
+          </view>
+
+          <view wx:if="{{item.showMediumConfidence}}" class="confidence-note">时间需复核</view>
+          <view wx:if="{{item.showLowConfidence}}" class="warning-chip confidence-warning">有信息需要人工确认。</view>
+
+          <view class="materials-row">
+            <view class="section-label">材料</view>
+            <view wx:if="{{item.materialsList.length}}" class="chip-row">
+              <text wx:for="{{item.materialsList}}" wx:key="*this" class="material-chip">{{item}}</text>
+            </view>
+            <view wx:else class="subtle-text">未识别到明确材料</view>
+          </view>
+
+          <view wx:if="{{item.warnings.length}}" class="warning-list compact-warning-list">
+            <view wx:for="{{item.warnings}}" wx:key="*this" class="warning-chip">{{item}}</view>
+          </view>
+
+          <view wx:if="{{item.missingFieldsList.length}}" class="missing-row">
+            <view class="section-label">待确认信息</view>
+            <view class="chip-row">
+              <text wx:for="{{item.missingFieldsList}}" wx:key="*this" class="warning-chip">{{item}}</text>
+            </view>
+          </view>
+
+          <button class="text-btn edit-btn" data-index="{{index}}" bindtap="startEdit">编辑</button>
+
+          <view class="evidence-trigger" data-index="{{index}}" bindtap="openEvidenceSheet">
+            <view class="evidence-trigger-title">AI 判断依据</view>
+            <view class="evidence-trigger-action">查看依据 ></view>
+          </view>
+        </block>
+
+        <block wx:else>
+          <view class="edit-head">
+            <view class="edit-title">编辑 DDL</view>
+            <button class="text-btn" data-index="{{index}}" bindtap="cancelEdit">取消</button>
+          </view>
+
+          <label class="label">任务标题</label>
+          <input class="field" value="{{item.taskName}}" data-index="{{index}}" bindinput="onTaskNameInput" />
+
+          <label class="label">截止时间</label>
+          <input class="field" value="{{item.deadline}}" placeholder="YYYY-MM-DD HH:mm，可留空" data-index="{{index}}" bindinput="onDeadlineInput" />
+
+          <view wx:if="{{item.showMediumConfidence}}" class="confidence-note">时间需复核</view>
+          <view wx:if="{{item.showLowConfidence}}" class="warning-chip confidence-warning">有信息需要人工确认。</view>
+
+          <label class="label">材料</label>
+          <textarea class="field textarea-field materials-field" value="{{item.materialsText}}" placeholder="多个材料用顿号或逗号分隔" data-index="{{index}}" bindinput="onMaterialsInput" />
+
+          <label class="label">提交方式</label>
+          <input class="field" value="{{item.submitMethod}}" placeholder="如 Moodle、邮箱、问卷星，可留空" data-index="{{index}}" bindinput="onSubmitMethodInput" />
+
+          <view wx:if="{{item.missingFieldsList.length}}" class="missing-row edit-missing-row">
+            <view class="section-label">待确认信息</view>
+            <view class="chip-row">
+              <text wx:for="{{item.missingFieldsList}}" wx:key="*this" class="warning-chip">{{item}}</text>
+            </view>
+          </view>
+
+          <label class="label">优先级</label>
+          <picker mode="selector" range="{{priorityOptions}}" range-key="label" value="{{item.priorityIndex}}" data-index="{{index}}" bindchange="onPriorityChange">
+            <view class="picker-box priority-picker">{{item.priorityLabel}}优先级</view>
+          </picker>
+
+          <label class="label secondary-label">AI 判断依据</label>
+          <view wx:if="{{!item.evidenceText}}" class="evidence-fallback">{{item.evidenceDisplayText}}</view>
+          <textarea class="field textarea-field evidence-field" value="{{item.evidenceText}}" placeholder="暂无明确证据，需人工确认。" data-index="{{index}}" bindinput="onEvidenceInput" />
+
+          <button class="secondary-btn finish-btn" data-index="{{index}}" bindtap="finishEdit">保存修改</button>
+        </block>
+      </view>
+    </block>
+
+    <view wx:if="{{viewMode === 'table'}}" class="section card table-card enter-card">
+      <view class="table-note">表格为当前编辑结果预览，可横向滑动查看。</view>
+      <scroll-view class="table-scroll" scroll-x="true">
+        <view class="task-table">
+          <view class="table-row table-header">
+            <view class="table-cell col-title">任务</view>
+            <view class="table-cell col-deadline">截止日期</view>
+            <view class="table-cell col-confidence">时间可信度</view>
+            <view class="table-cell col-submit">提交方式</view>
+            <view class="table-cell col-missing">待确认信息</view>
+            <view class="table-cell col-materials">材料</view>
+            <view class="table-cell col-small">优先级</view>
+            <view class="table-cell col-small">状态</view>
+            <view class="table-cell col-evidence">AI 判断依据</view>
+          </view>
+          <view wx:for="{{tableRows}}" wx:key="index" class="table-row">
+            <view class="table-cell col-title">{{item.title}}</view>
+            <view class="table-cell col-deadline">{{item.deadline}}</view>
+            <view class="table-cell col-confidence">{{item.dateConfidence}}</view>
+            <view class="table-cell col-submit">{{item.submitMethod}}</view>
+            <view class="table-cell col-missing">{{item.missingFields}}</view>
+            <view class="table-cell col-materials">{{item.materials}}</view>
+            <view class="table-cell col-small">{{item.priority}}</view>
+            <view class="table-cell col-small">{{item.status}}</view>
+            <view class="table-cell col-evidence">{{item.evidenceText}}</view>
+          </view>
+        </view>
+      </scroll-view>
+      <button class="secondary-btn top-gap" bindtap="copyTable">复制表格</button>
+    </view>
+
+    <view class="primary-action-wrap enter-card">
+      <button class="primary-btn save-btn" loading="{{saving}}" disabled="{{saving}}" bindtap="saveTasks">保存到我的待办</button>
+    </view>
+
+    <view class="section card share-card enter-card enter-three">
+      <view class="share-kicker">班级共享</view>
+      <view class="share-title">生成可转发的 DDL 分享卡</view>
+      <view class="share-copy">分享卡会包含任务内容和 AI 判断依据，请确认无敏感信息后再发到群里。</view>
+
+      <view class="share-actions-first">
+        <button class="secondary-btn share-copy-btn" bindtap="copyClassDdlList">复制班级 DDL 清单</button>
+        <button
+          class="secondary-btn share-generate-btn {{sharePlanDirty ? 'needs-refresh' : ''}}"
+          loading="{{creatingSharePlan}}"
+          disabled="{{creatingSharePlan}}"
+          bindtap="createSharePlan"
+        >
+          {{sharePlanDirty ? '重新生成分享卡' : '生成分享卡'}}
+        </button>
+      </view>
+
+      <view wx:if="{{sharePlan}}" class="share-preview {{sharePlanDirty ? 'is-dirty' : ''}}">
+        <view class="share-preview-brand">{{sharePlan.branding}}</view>
+        <view class="share-preview-title">{{sharePlan.title}}</view>
+        <view class="share-preview-meta">
+          <text>{{sharePlan.taskCountLabel}}</text>
+          <text wx:if="{{sharePlan.nearestDeadline}}"> · 最近截止 {{sharePlan.nearestDeadline}}</text>
+        </view>
+
+        <view wx:if="{{sharePlan.mainMaterials.length}}" class="share-preview-materials">
+          <view class="section-label">主要材料</view>
+          <view class="chip-row">
+            <text wx:for="{{sharePlan.mainMaterials}}" wx:key="*this" class="material-chip">{{item}}</text>
+          </view>
+        </view>
+
+        <view wx:if="{{sharePlan.warningCount}}" class="warning-chip share-warning">{{sharePlan.warningCountLabel}}</view>
+        <view wx:if="{{sharePlanDirty}}" class="warning-chip share-warning">内容已修改，请重新生成分享卡</view>
+
+        <view class="share-final-actions">
+          <button
+            class="primary-btn share-main-btn {{shareButtonDisabled ? 'disabled' : ''}}"
+            open-type="share"
+            disabled="{{shareButtonDisabled}}"
+          >
+            分享给同学
+          </button>
+          <button
+            class="secondary-btn share-secondary-btn"
+            disabled="{{sharePlanDirty}}"
+            bindtap="goSharePlan"
+          >
+            查看分享卡
+          </button>
+        </view>
+      </view>
+    </view>
+
+    <view class="section card helper-card">
+      <view class="label">辅助功能</view>
+      <button class="secondary-btn helper-btn" loading="{{drafting}}" disabled="{{drafting}}" bindtap="generateReplyDraft">辅助：生成回复草稿</button>
+    </view>
+
+    <view wx:if="{{replyDraft.body}}" class="section card draft-card">
+      <view class="label">回复草稿</view>
+      <view class="draft-subject">{{replyDraft.subject}}</view>
+      <view class="draft-body">{{replyDraft.body}}</view>
+      <button class="secondary-btn top-gap" bindtap="copyReplyDraft">复制草稿</button>
+    </view>
+
+    <view wx:if="{{evidenceSheetVisible}}" class="sheet-backdrop" bindtap="closeEvidenceSheet">
+      <view class="evidence-sheet" catchtap="noop">
+        <view class="sheet-handle"></view>
+        <view class="sheet-head">
+          <view>
+            <view class="sheet-kicker">原文依据</view>
+            <view class="sheet-title">AI 判断依据</view>
+          </view>
+          <button class="sheet-close" bindtap="closeEvidenceSheet">关闭</button>
+        </view>
+        <scroll-view scroll-y="true" class="sheet-scroll">
+          <view class="sheet-body">{{evidenceSheetText}}</view>
+        </scroll-view>
+      </view>
+    </view>
+  </block>
+</view>
