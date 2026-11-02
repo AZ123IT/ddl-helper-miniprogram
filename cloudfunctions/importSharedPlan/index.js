@@ -1,7 +1,9 @@
 const cloud = require('wx-server-sdk')
 const {
   buildImportedTasks,
-  hasAlreadyImported
+  buildImportLockId,
+  hasAlreadyImported,
+  isDuplicateKeyError
 } = require('./importNormalizer')
 
 cloud.init({
@@ -28,13 +30,31 @@ exports.main = async (event) => {
       }
     }
 
+    // 先查询再写入不是原子操作：用户连点两次时两个请求都可能通过上面的检查。
+    // 用 openid + shareId 作为确定的 _id 写入锁记录，由数据库主键唯一性兜底。
+    const lockId = buildImportLockId(OPENID, shareId)
+    const locked = await acquireImportLock(lockId, OPENID, shareId)
+
+    if (!locked) {
+      await logUsage(OPENID, 'importSharedPlan', true, '')
+      return {
+        success: true,
+        alreadyImported: true
+      }
+    }
+
     const now = db.serverDate()
     const tasks = buildImportedTasks(plan, OPENID, now)
     const taskIds = []
 
-    for (const task of tasks) {
-      const result = await db.collection('tasks').add({ data: task })
-      taskIds.push(result._id)
+    try {
+      for (const task of tasks) {
+        const result = await db.collection('tasks').add({ data: task })
+        taskIds.push(result._id)
+      }
+    } catch (error) {
+      await rollbackImport(lockId, taskIds)
+      throw error
     }
 
     await db.collection('ddl_plans')
@@ -82,6 +102,34 @@ async function findExistingImport(openid, shareId) {
     })
     .limit(1)
     .get()
+}
+
+async function acquireImportLock(lockId, openid, shareId) {
+  try {
+    await db.collection('plan_imports').add({
+      data: {
+        _id: lockId,
+        _openid: openid,
+        shareId,
+        createdAt: db.serverDate()
+      }
+    })
+    return true
+  } catch (error) {
+    if (isDuplicateKeyError(error)) return false
+    throw error
+  }
+}
+
+async function rollbackImport(lockId, taskIds) {
+  try {
+    for (const taskId of taskIds) {
+      await db.collection('tasks').doc(taskId).remove()
+    }
+    await db.collection('plan_imports').doc(lockId).remove()
+  } catch (error) {
+    console.error('回滚分享导入失败', error)
+  }
 }
 
 function validateShareId(shareId) {

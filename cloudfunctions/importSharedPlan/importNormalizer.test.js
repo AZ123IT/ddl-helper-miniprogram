@@ -3,7 +3,9 @@ const assert = require('node:assert/strict')
 
 const {
   buildImportedTasks,
-  hasAlreadyImported
+  buildImportLockId,
+  hasAlreadyImported,
+  isDuplicateKeyError
 } = require('./importNormalizer')
 
 const serverDate = () => 'SERVER_DATE'
@@ -71,4 +73,17 @@ test('detects duplicate import query results', () => {
   assert.equal(hasAlreadyImported({ data: [] }), false)
   assert.equal(hasAlreadyImported({ data: [{ _id: 'task-1' }] }), true)
   assert.equal(hasAlreadyImported({}), false)
+})
+
+test('builds a deterministic import lock id per user and share', () => {
+  assert.equal(buildImportLockId('openid-a', 'sp_123'), 'openid-a_sp_123')
+  assert.equal(buildImportLockId(' openid-a ', ' sp_123 '), 'openid-a_sp_123')
+  assert.notEqual(buildImportLockId('openid-a', 'sp_123'), buildImportLockId('openid-b', 'sp_123'))
+})
+
+test('recognizes duplicate key errors from the cloud database', () => {
+  assert.equal(isDuplicateKeyError({ errMsg: 'multiple write errors: E11000 duplicate key error collection' }), true)
+  assert.equal(isDuplicateKeyError(new Error('Duplicate key: _id')), true)
+  assert.equal(isDuplicateKeyError(new Error('network timeout')), false)
+  assert.equal(isDuplicateKeyError(null), false)
 })

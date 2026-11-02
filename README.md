@@ -93,13 +93,14 @@ envId: 'your-cloudbase-env-id'
 
 ### 3. 创建云数据库集合
 
-在微信开发者工具中进入“云开发”面板，创建 5 个集合：
+在微信开发者工具中进入“云开发”面板，创建 6 个集合：
 
 - `users`
 - `imports`
 - `tasks`
 - `usage_logs`
 - `ddl_plans`
+- `plan_imports`
 
 ### 4. 部署云函数
 
@@ -130,7 +131,7 @@ npm test
 
 1. 用微信开发者工具导入当前项目目录。
 2. 确认 `project.config.json` 的 AppID 和 `app.js` 的云环境 ID 已配置。
-3. 创建 5 个集合：`users`、`imports`、`tasks`、`usage_logs`、`ddl_plans`。
+3. 创建 6 个集合：`users`、`imports`、`tasks`、`usage_logs`、`ddl_plans`、`plan_imports`。
 4. 上传并部署 8 个云函数：`parseTextToTasks`、`saveTasks`、`getMyTasks`、`generateReplyDraft`、`createSharedPlan`、`getSharedPlan`、`importSharedPlan`、`incrementPlanShare`。
 5. 打开首页，确认副标题是“复制群通知，一键生成全班可保存的 DDL 清单。”
 6. 点击“填入示例”或手动粘贴一段微信群通知。

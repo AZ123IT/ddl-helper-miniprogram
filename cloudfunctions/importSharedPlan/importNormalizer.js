@@ -29,6 +29,15 @@ function hasAlreadyImported(result) {
   return Array.isArray(result.data) && result.data.length > 0
 }
 
+function buildImportLockId(openid, shareId) {
+  return `${String(openid || '').trim()}_${String(shareId || '').trim()}`
+}
+
+function isDuplicateKeyError(error) {
+  const message = String((error && (error.errMsg || error.message)) || '')
+  return /duplicate key|E11000/i.test(message)
+}
+
 function normalizeDateConfidence(dateConfidence) {
   if (['high', 'medium', 'low'].includes(dateConfidence)) return dateConfidence
   return 'low'
@@ -52,5 +61,7 @@ function normalizeStringList(value) {
 
 module.exports = {
   buildImportedTasks,
-  hasAlreadyImported
+  buildImportLockId,
+  hasAlreadyImported,
+  isDuplicateKeyError
 }
