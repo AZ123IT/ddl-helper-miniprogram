@@ -42,7 +42,6 @@ DDL 小助手是一个微信群通知的 DDL 整理和分享工具。当前版�
 - 真实 AI API Key。
 - Excel/CSV 导出。
 - 支付、会员、完整日历系统。
-- 生产 MCP 文件或生产 SKILL.md 文件。
 
 ## 目录结构
 
@@ -68,9 +67,6 @@ cloudfunctions/
   getSharedPlan/
   importSharedPlan/
   incrementPlanShare/
-docs/superpowers/
-  specs/
-  plans/
 ```
 
 ## 手动配置
