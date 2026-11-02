@@ -55,7 +55,7 @@
       </view>
 
       <view class="evidence-trigger" data-index="{{index}}" bindtap="openEvidenceSheet">
-        <view class="evidence-trigger-title">AI 判断依据</view>
+        <view class="evidence-trigger-title">判断依据</view>
         <view class="evidence-trigger-action">查看依据 ></view>
       </view>
     </view>
@@ -79,7 +79,7 @@
         <view class="sheet-head">
           <view>
             <view class="sheet-kicker">原文依据</view>
-            <view class="sheet-title">AI 判断依据</view>
+            <view class="sheet-title">判断依据</view>
           </view>
           <button class="sheet-close" bindtap="closeEvidenceSheet">关闭</button>
         </view>

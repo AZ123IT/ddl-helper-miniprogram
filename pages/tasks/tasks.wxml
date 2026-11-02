@@ -47,7 +47,7 @@
         <view wx:if="{{item.missingFieldsList.length}}" class="detail-row danger">待确认：{{item.missingFieldsText}}</view>
         <view wx:if="{{item.warnings.length}}" class="detail-row danger">提示：{{item.warningsText}}</view>
         <view class="evidence-trigger" data-index="{{index}}" bindtap="openEvidenceSheet">
-          <view class="evidence-trigger-title">AI 判断依据</view>
+          <view class="evidence-trigger-title">判断依据</view>
           <view class="evidence-trigger-action">查看依据 ></view>
         </view>
       </view>
@@ -71,7 +71,7 @@
           <view class="table-cell col-materials">材料</view>
           <view class="table-cell col-small">优先级</view>
           <view class="table-cell col-small">状态</view>
-          <view class="table-cell col-evidence">AI 判断依据</view>
+          <view class="table-cell col-evidence">判断依据</view>
         </view>
         <view wx:for="{{tableRows}}" wx:key="_id" class="table-row table-row-clickable" data-id="{{item._id}}" data-status="{{item.rawStatus}}" bindtap="toggleTableRowStatus">
           <view class="table-cell col-title">{{item.title}}</view>
@@ -95,7 +95,7 @@
       <view class="sheet-head">
         <view>
           <view class="sheet-kicker">原文依据</view>
-          <view class="sheet-title">AI 判断依据</view>
+          <view class="sheet-title">判断依据</view>
         </view>
         <button class="sheet-close" bindtap="closeEvidenceSheet">关闭</button>
       </view>

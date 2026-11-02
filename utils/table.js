@@ -1,6 +1,6 @@
 function formatTasksAsMarkdownTable(tasks) {
   const rows = Array.isArray(tasks) ? tasks : []
-  const header = '| 任务 | 截止日期 | 时间可信度 | 提交方式 | 待确认信息 | 材料 | 优先级 | 状态 | AI 判断依据 |'
+  const header = '| 任务 | 截止日期 | 时间可信度 | 提交方式 | 待确认信息 | 材料 | 优先级 | 状态 | 判断依据 |'
   const divider = '|---|---|---|---|---|---|---|---|---|'
   const body = rows.map((task) => {
     const title = cleanCell(task.taskName || task.title || '未命名任务')

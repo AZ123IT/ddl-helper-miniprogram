@@ -57,7 +57,7 @@
           <button class="text-btn edit-btn" data-index="{{index}}" bindtap="startEdit">编辑</button>
 
           <view class="evidence-trigger" data-index="{{index}}" bindtap="openEvidenceSheet">
-            <view class="evidence-trigger-title">AI 判断依据</view>
+            <view class="evidence-trigger-title">判断依据</view>
             <view class="evidence-trigger-action">查看依据 ></view>
           </view>
         </block>
@@ -95,7 +95,7 @@
             <view class="picker-box priority-picker">{{item.priorityLabel}}优先级</view>
           </picker>
 
-          <label class="label secondary-label">AI 判断依据</label>
+          <label class="label secondary-label">判断依据</label>
           <view wx:if="{{!item.evidenceText}}" class="evidence-fallback">{{item.evidenceDisplayText}}</view>
           <textarea class="field textarea-field evidence-field" value="{{item.evidenceText}}" placeholder="暂无明确证据，需人工确认。" data-index="{{index}}" bindinput="onEvidenceInput" />
 
@@ -117,7 +117,7 @@
             <view class="table-cell col-materials">材料</view>
             <view class="table-cell col-small">优先级</view>
             <view class="table-cell col-small">状态</view>
-            <view class="table-cell col-evidence">AI 判断依据</view>
+            <view class="table-cell col-evidence">判断依据</view>
           </view>
           <view wx:for="{{tableRows}}" wx:key="index" class="table-row">
             <view class="table-cell col-title">{{item.title}}</view>
@@ -142,7 +142,7 @@
     <view class="section card share-card enter-card enter-three">
       <view class="share-kicker">班级共享</view>
       <view class="share-title">生成可转发的 DDL 分享卡</view>
-      <view class="share-copy">分享卡会包含任务内容和 AI 判断依据，请确认无敏感信息后再发到群里。</view>
+      <view class="share-copy">分享卡会包含任务内容和 判断依据，请确认无敏感信息后再发到群里。</view>
 
       <view class="share-actions-first">
         <button class="secondary-btn share-copy-btn" bindtap="copyClassDdlList">复制班级 DDL 清单</button>
@@ -211,7 +211,7 @@
         <view class="sheet-head">
           <view>
             <view class="sheet-kicker">原文依据</view>
-            <view class="sheet-title">AI 判断依据</view>
+            <view class="sheet-title">判断依据</view>
           </view>
           <button class="sheet-close" bindtap="closeEvidenceSheet">关闭</button>
         </view>

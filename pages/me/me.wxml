@@ -29,6 +29,6 @@
 
   <view class="section card info-card">
     <view class="section-heading">隐私与可信度</view>
-    <view class="notice-text">不会自动读取微信群聊天记录。日期不明确时会提示人工确认，每条任务都会保留 AI 判断依据。</view>
+    <view class="notice-text">不会自动读取微信群聊天记录。日期不明确时会提示人工确认，每条任务都会保留 判断依据。</view>
   </view>
 </view>

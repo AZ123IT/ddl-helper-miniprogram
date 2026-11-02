@@ -57,7 +57,7 @@ test('formats tasks as a markdown table', () => {
     }
   ])
 
-  assert.match(markdown, /\| 任务 \| 截止日期 \| 时间可信度 \| 提交方式 \| 待确认信息 \| 材料 \| 优先级 \| 状态 \| AI 判断依据 \|/)
+  assert.match(markdown, /\| 任务 \| 截止日期 \| 时间可信度 \| 提交方式 \| 待确认信息 \| 材料 \| 优先级 \| 状态 \| 判断依据 \|/)
   assert.match(markdown, /\|---\|---\|---\|---\|---\|---\|---\|---\|---\|/)
   assert.match(markdown, /\| 提交作业 \| 2026-06-20 23:59 \| 时间较明确 \| Moodle \| 无 \| PDF、代码 \| 高 \| 待完成 \| due on June 20 \|/)
 })
